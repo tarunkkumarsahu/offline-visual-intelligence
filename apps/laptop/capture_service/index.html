@@ -1,111 +1,41 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Offline Visual Intelligence · Capture</title>
-  <style>
-    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #0b1020; color: #edf2ff; }
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 28px 16px 48px; }
-    main { max-width: 980px; margin: 0 auto; }
-    header { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px; }
-    h1 { font-size: clamp(1.4rem, 3vw, 2rem); margin: 0 0 6px; }
-    p { color: #aebbd6; margin: 0; line-height: 1.5; }
-    .panel { background: #131b30; border: 1px solid #263451; border-radius: 16px; padding: 16px; margin: 14px 0; }
-    .preview { background: #050811; border-radius: 12px; min-height: 220px; display: grid; place-items: center; overflow: hidden; }
-    .preview img { width: 100%; display: block; object-fit: contain; max-height: 68vh; }
-    .empty { padding: 36px 18px; text-align: center; color: #8796b3; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    button { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 650; cursor: pointer; color: #07101f; background: #9cc7ff; }
-    button.stop { background: #ffb4a9; }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    .status { display: flex; gap: 18px; flex-wrap: wrap; color: #b9c6de; font-size: .92rem; }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #76849d; margin-right: 7px; }
-    .dot.live { background: #5ee0a0; box-shadow: 0 0 10px #5ee0a0; }
-    code { color: #c9ddff; background: #202b42; padding: 2px 5px; border-radius: 5px; }
-    #notice { min-height: 1.4em; margin-top: 10px; color: #a7c9ff; }
-    .warning { border-left: 3px solid #e8bc70; padding-left: 12px; margin-top: 12px; }
-  </style>
-</head>
-<body>
-<main>
-  <header>
-    <div>
-      <h1>Offline Visual Intelligence</h1>
-      <p>Local camera receiver · laptop dashboard</p>
-    </div>
-    <div class="status"><span><i id="liveDot" class="dot"></i><span id="liveText">Waiting for a frame</span></span><span id="recordStatus">Recording off</span></div>
-  </header>
-
-  <section class="panel">
-    <div class="preview" id="preview">
-      <div class="empty">No camera frames received yet.<br>Connect a sender to <code>POST /api/frame</code>.</div>
-    </div>
-    <div class="actions">
-      <button id="startButton" type="button">Start local data recording</button>
-      <button id="stopButton" class="stop" type="button" disabled>Stop recording</button>
-      <button id="refreshButton" type="button">Refresh status</button>
-    </div>
-    <div id="notice" role="status" aria-live="polite"></div>
-  </section>
-
-  <section class="panel">
-    <div class="status">
-      <span>Saved samples: <strong id="savedCount">0</strong></span>
-      <span>Sampling limit: <strong id="sampleRate">2</strong> fps</span>
-      <span>Last frame: <strong id="lastFrame">—</strong></span>
-    </div>
-    <p class="warning">Recording is opt-in. Frames are saved only after you press Start, at a maximum sample rate configured by the laptop service. Files stay in the local data directory.</p>
-  </section>
-
-  <section class="panel">
-    <strong>Receiver endpoint</strong>
-    <p style="margin-top:8px">Send raw JPEG bytes to <code>POST /api/frame</code> with <code>Content-Type: image/jpeg</code>. Optional header: <code>X-Device-ID</code>.</p>
-    <p style="margin-top:8px">This first milestone provides the laptop receiver and preview. A device-specific phone camera sender will be added after the phone platform is confirmed.</p>
-  </section>
-</main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1420"><title>Offline Visual Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1420;--panel:#111e2c;--panel2:#162536;--line:#26384b;--muted:#8ea0b5;--text:#edf4fb;--blue:#2878f0;--green:#22c58b;font-family:Inter,system-ui,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% -30%,#1a3048,transparent 48%),var(--bg);color:var(--text);font-size:14px}.shell{max-width:1600px;margin:auto;padding:26px 34px 48px}button,input{font:inherit}button{cursor:pointer}.topbar{display:flex;align-items:center;gap:32px;min-height:56px;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:750;white-space:nowrap}.brandmark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#318bff,#1557c8);display:grid;place-items:center;font-size:21px}.nav{display:flex;gap:28px;align-self:stretch;align-items:center;flex:1}.nav button{height:56px;background:none;border:0;color:#aebdce;padding:0 3px;border-bottom:2px solid transparent;font-weight:600}.nav button.active{color:white;border-color:#398bff}.top-actions{display:flex;gap:9px}.search{width:205px;background:#142233;border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:white}.iconbtn{width:38px;border:1px solid var(--line);background:#142233;border-radius:10px;color:#b8c7d8}.pagehead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 17px}.eyebrow{font-size:11px;letter-spacing:.13em;color:#7f96af}.pagehead h1{font-size:21px;margin:4px 0}.connection{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#65788e}.dot.on{background:var(--green);box-shadow:0 0 12px #22c58b99}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.stat{background:linear-gradient(145deg,#142436,#111e2c);border:1px solid var(--line);border-radius:12px;padding:17px 19px;display:flex;align-items:center;gap:14px;min-height:80px}.stat-icon{width:39px;height:39px;border-radius:12px;background:#1b3145;display:grid;place-items:center;color:#7db5ff;font-size:18px}.stat small{display:block;color:#94a8bd;margin-bottom:5px}.stat strong{font-size:19px}.layout{display:grid;grid-template-columns:235px minmax(360px,1fr) 250px;gap:16px;align-items:start}.section-label{font-size:13px;font-weight:700;margin:0 0 12px}.side-search{width:100%;border:1px solid var(--line);background:#142334;border-radius:9px;padding:11px;color:white;margin-bottom:10px}.camera-list{display:flex;flex-direction:column;gap:7px}.camera{display:flex;gap:11px;align-items:center;padding:12px 10px;border-radius:9px;border:1px solid transparent;background:transparent;text-align:left;color:#e2eaf3}.camera.selected{background:#102f50;border-color:#1c4d79}.camera .camicon{width:31px;height:31px;border-radius:8px;background:#1b3043;display:grid;place-items:center;color:#68aaff}.camera strong{display:block;font-size:12px}.camera small{display:block;color:#8fa2b7;margin-top:4px;font-size:11px}.primary{background:var(--blue);border:1px solid #398bff;color:white;border-radius:9px;padding:11px 14px;font-weight:700}.secondary{background:#152638;border:1px solid #31475e;color:#d8e4ef;border-radius:9px;padding:10px 13px;font-weight:600}.danger{background:#42252d;border:1px solid #6b3540;color:#ffb5b5;border-radius:9px;padding:10px 13px;font-weight:600}.full{width:100%;margin-top:15px}.panel{background:linear-gradient(150deg,#142335,#101b29);border:1px solid var(--line);border-radius:13px;overflow:hidden}.viewer{padding:10px}.video{position:relative;aspect-ratio:16/9;min-height:260px;max-height:540px;background:#050a11;border-radius:9px;overflow:hidden;display:grid;place-items:center}.video img{width:100%;height:100%;object-fit:contain;display:none}.video.has-frame img{display:block}.empty-state{text-align:center;color:#8194aa;padding:22px}.empty-state b{display:block;color:#cbd8e6;margin:10px}.live-pill{position:absolute;top:15px;left:15px;background:#c83e49;color:white;font-size:10px;padding:5px 8px;border-radius:5px;display:none}.video.has-frame .live-pill{display:block}.feed-meta{position:absolute;right:15px;top:16px;color:#d3deea;background:#09121dbb;padding:5px 8px;border-radius:5px;font-size:10px}.viewer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 5px 3px}.viewer-foot strong{font-size:13px}.muted{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.timeline{margin-top:12px;padding:13px 5px 4px}.timeline-head{display:flex;justify-content:space-between;color:#c5d3e1;font-size:12px;margin-bottom:12px}.track{height:9px;background:#233b55;border-radius:20px;overflow:hidden}.track-fill{height:100%;width:0;background:linear-gradient(90deg,#1765d4,#62a8ff)}.timeline-labels{display:flex;justify-content:space-between;color:#71869d;font-size:10px;margin-top:9px}.info-panel{padding:15px}.info-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #26384a;font-size:11px}.info-row:last-child{border:0}.info-row span{color:#8fa3b9}.info-row strong{color:#dce6ef;text-align:right}.shortcut-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.shortcut{background:#17283a;border:1px solid #263b50;border-radius:9px;padding:14px 8px;color:#c8d7e7;text-align:center;font-size:11px}.shortcut b{display:block;font-size:20px;margin-bottom:6px;color:#8ebcff}.archive{margin-top:20px}.archive-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.archive-head h2{font-size:14px;margin:0}.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:640px}.table th{background:#172639;color:#a9bbce;text-align:left;font-size:11px;padding:13px 15px}.table td{padding:13px 15px;border-bottom:1px solid #213246;color:#c8d6e5;font-size:11px}.empty-row{text-align:center!important;padding:28px!important;color:#8396ac!important}.tag{display:inline-block;border-radius:30px;padding:4px 8px;background:#183e68;color:#7dbaff;font-size:10px}.tag.pending{background:#3a3020;color:#e8c27b}.thumb{width:64px;height:38px;object-fit:cover;border-radius:5px;background:#080e16;vertical-align:middle;margin-right:9px}.text-button{border:0;background:none;color:#7fb6ff;font-size:11px}.view{display:none}.view.active{display:block}.wide-panel{padding:18px}.device-card{display:flex;justify-content:space-between;align-items:center;padding:15px;border:1px solid var(--line);border-radius:10px;margin:9px 0;background:#142335}.device-card small{display:block;color:var(--muted);margin-top:5px}.analytics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.bar-row{display:grid;grid-template-columns:95px 1fr 35px;align-items:center;gap:10px;margin:12px 0;font-size:11px;color:#9eb0c3}.bar{height:8px;border-radius:20px;background:#22384f;overflow:hidden}.bar i{display:block;height:100%;background:#348cff}.endpoint{background:#08121e;border:1px solid #2b4057;padding:11px;border-radius:8px;word-break:break-all;color:#9fc7ff;font-family:monospace;font-size:12px}.modal-backdrop{position:fixed;inset:0;background:#020711c9;display:none;place-items:center;padding:20px;z-index:5}.modal-backdrop.open{display:grid}.modal{width:min(500px,100%);background:#142335;border:1px solid #334b64;border-radius:15px;padding:22px}.modal h2{margin:0 0 8px;font-size:18px}.modal p{color:#a2b3c6;line-height:1.55;font-size:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{min-height:18px;color:#91c3ff;font-size:11px;margin-top:8px}
+@media(max-width:1100px){.layout{grid-template-columns:200px minmax(320px,1fr)}.rightcol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.topbar{gap:16px}.nav{gap:16px}}
+@media(max-width:760px){.shell{padding:16px 13px 32px}.topbar{flex-wrap:wrap;gap:12px}.nav{order:3;width:100%;overflow:auto;flex:0 0 100%;gap:22px}.nav button{height:42px;white-space:nowrap}.top-actions{margin-left:auto}.search{width:140px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px;min-height:70px}.stat strong{font-size:16px}.layout{grid-template-columns:1fr}.leftcol{order:2}.centercol{order:1}.rightcol{order:3;grid-column:auto;display:block}.video{min-height:190px}.pagehead{align-items:flex-start;gap:10px;flex-direction:column}.analytics-grid{grid-template-columns:1fr}}
+</style></head><body><div class="shell">
+<header class="topbar"><div class="brand"><div class="brandmark">⬡</div>Offline Visual Intelligence</div><nav class="nav"><button class="active" data-view="live">Live View</button><button data-view="archives">Archives</button><button data-view="devices">Devices</button><button data-view="analytics">Analytics</button></nav><div class="top-actions"><input id="globalSearch" class="search" placeholder="⌕  Search samples"><button class="iconbtn" id="helpBtn" title="Connection help">?</button></div></header>
+<div class="pagehead"><div><div class="eyebrow">LOCAL INTELLIGENCE CONSOLE</div><h1 id="pageTitle">Live camera workspace</h1></div><div class="connection"><i class="dot" id="connectionDot"></i><span id="connectionText">Waiting for camera</span><span>· LOCAL ONLY</span></div></div>
+<section class="stats"><div class="stat"><div class="stat-icon">◉</div><div><small>Live devices</small><strong id="liveCount">0</strong></div></div><div class="stat"><div class="stat-icon">▣</div><div><small>Captured frames</small><strong id="sampleCount">0</strong></div></div><div class="stat"><div class="stat-icon">◷</div><div><small>Recording</small><strong id="recordStat">OFF</strong></div></div><div class="stat"><div class="stat-icon">⌁</div><div><small>Sampling limit</small><strong id="rateStat">2 fps</strong></div></div></section>
+<section class="view active" id="view-live"><div class="layout">
+<aside class="leftcol"><h3 class="section-label">Camera fleet</h3><input class="side-search" id="cameraSearch" placeholder="⌕  Search devices"><div class="camera-list" id="cameraList"><div class="muted" style="padding:12px;font-size:11px">No camera sender connected yet.</div></div><button class="primary full" id="addCamera">＋ Add camera</button></aside>
+<main class="centercol"><div class="panel viewer"><div class="video" id="videoBox"><img id="liveImage" src="/api/live.mjpg" alt="Live camera feed"><div class="empty-state" id="emptyState"><div style="font-size:32px">▣</div><b>Waiting for your camera</b><span>Connect your phone to this laptop on the same local network.</span></div><span class="live-pill">LIVE</span><span class="feed-meta" id="feedMeta">NO SIGNAL</span></div><div class="viewer-foot"><div><strong id="selectedDevice">No camera selected</strong><div class="muted" id="lastSeen" style="font-size:11px;margin-top:4px">Your first-person feed will appear here</div></div><div class="actions"><button class="secondary" id="connectHelp">Connection setup</button><button class="primary" id="recordButton">Start recording</button></div></div><div class="timeline"><div class="timeline-head"><strong>Capture activity</strong><span id="timelineStatus" class="muted">No frames captured</span></div><div class="track"><div class="track-fill" id="trackFill"></div></div><div class="timeline-labels"><span>SESSION START</span><span>LOCAL DATASET</span><span>NOW</span></div></div></div>
+<section class="archive"><div class="archive-head"><h2>Recent captures</h2><button class="text-button" data-goto="archives">View all captures →</button></div><div class="panel table-wrap"><table class="table"><thead><tr><th>FRAME</th><th>CAPTURED AT</th><th>DEVICE</th><th>SIZE</th><th>REVIEW</th></tr></thead><tbody id="recentRows"><tr><td class="empty-row" colspan="5">No frames collected yet. Start recording when a camera is connected.</td></tr></tbody></table></div></section></main>
+<aside class="rightcol"><h3 class="section-label">Selection info</h3><div class="panel info-panel"><div class="info-row"><span>Device</span><strong id="infoDevice">—</strong></div><div class="info-row"><span>Connection</span><strong id="infoConnection">Waiting</strong></div><div class="info-row"><span>Last frame</span><strong id="infoTime">—</strong></div><div class="info-row"><span>Saved samples</span><strong id="infoSamples">0</strong></div><div class="info-row"><span>Mode</span><strong>Local / Offline</strong></div></div><h3 class="section-label" style="margin-top:18px">Quick actions</h3><div class="shortcut-grid"><button class="shortcut" id="shortcutRecord"><b>◉</b>Start / stop capture</button><button class="shortcut" id="shortcutConnect"><b>⌁</b>Connect phone</button><button class="shortcut" data-goto="archives"><b>▤</b>Browse dataset</button><button class="shortcut" data-goto="analytics"><b>▥</b>Dataset analytics</button></div></aside></div></section>
+<section class="view" id="view-archives"><div class="panel wide-panel"><div class="archive-head"><div><h2>Captured dataset</h2><div class="muted" style="font-size:11px;margin-top:5px">Locally stored image frames and capture metadata</div></div><span class="tag" id="archiveTotal">0 frames</span></div><div class="table-wrap"><table class="table"><thead><tr><th>FRAME</th><th>CAPTURED AT</th><th>DEVICE</th><th>RESOLUTION</th><th>REVIEW STATUS</th></tr></thead><tbody id="archiveRows"><tr><td class="empty-row" colspan="5">No dataset frames yet.</td></tr></tbody></table></div></div></section>
+<section class="view" id="view-devices"><div class="panel wide-panel"><div class="archive-head"><div><h2>Connected devices</h2><div class="muted" style="font-size:11px;margin-top:5px">Phone and camera senders seen by this local receiver</div></div><button class="primary" id="deviceAdd">＋ Add camera</button></div><div id="deviceCards" class="muted">No sender has connected yet.</div></div><div class="panel wide-panel" style="margin-top:14px"><h2 style="font-size:14px;margin-top:0">Connection details</h2><p class="muted">Phone and laptop must share a local Wi-Fi network or USB network connection. Internet is not required for local transfer.</p><div class="endpoint" id="endpointText">POST http://127.0.0.1:8000/api/frame</div></div></section>
+<section class="view" id="view-analytics"><div class="analytics-grid"><div class="panel wide-panel"><h2 style="font-size:14px;margin-top:0">Dataset overview</h2><div class="info-row"><span>Total frames</span><strong id="analyticsTotal">0</strong></div><div class="info-row"><span>Reviewed</span><strong id="analyticsReviewed">0</strong></div><div class="info-row"><span>Awaiting review</span><strong id="analyticsPending">0</strong></div></div><div class="panel wide-panel"><h2 style="font-size:14px;margin-top:0">Capture history</h2><div id="dayBars" class="muted">Capture activity will appear here once samples exist.</div></div></div></section><div class="notice" id="notice" role="status" aria-live="polite"></div></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2>Connect a camera sender</h2><p>Use the same private Wi-Fi network for your phone and laptop. The receiver is ready; the phone-specific camera sender is the next build step.</p><p>Send JPEG frames to this local endpoint:</p><div class="endpoint" id="modalEndpoint">http://127.0.0.1:8000/api/frame</div><p>Required header: <b>Content-Type: image/jpeg</b><br>Optional header: <b>X-Device-ID: phone</b></p><p>Do not expose this development server to the public internet.</p><div class="modal-actions"><button class="secondary" id="closeModal">Close</button><button class="primary" id="copyEndpoint">Copy endpoint</button></div></div></div>
 <script>
-  const byId = (id) => document.getElementById(id);
-  const notice = (message) => { byId('notice').textContent = message; };
-
-  async function refreshStatus() {
-    try {
-      const response = await fetch('/api/status', { cache: 'no-store' });
-      if (!response.ok) throw new Error('Status request failed');
-      const data = await response.json();
-      byId('recordStatus').textContent = data.recording ? 'Recording ON' : 'Recording off';
-      byId('startButton').disabled = data.recording;
-      byId('stopButton').disabled = !data.recording;
-      byId('savedCount').textContent = data.saved_frames;
-      byId('sampleRate').textContent = data.sample_rate_limit_fps;
-      byId('lastFrame').textContent = data.last_frame_received_at || '—';
-      byId('liveDot').classList.toggle('live', Boolean(data.last_frame_received_at));
-      byId('liveText').textContent = data.last_frame_received_at ? 'Frame received' : 'Waiting for a frame';
-      if (data.last_frame_received_at && !byId('preview').querySelector('img')) {
-        const image = document.createElement('img');
-        image.alt = 'Latest incoming camera frame';
-        image.src = '/api/live.mjpg';
-        byId('preview').replaceChildren(image);
-      }
-    } catch (error) { notice(error.message); }
-  }
-
-  async function setRecording(action) {
-    try {
-      const response = await fetch('/api/capture/' + action, { method: 'POST' });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || 'Request failed');
-      notice(data.message);
-      await refreshStatus();
-    } catch (error) { notice(error.message); }
-  }
-
-  byId('startButton').addEventListener('click', () => setRecording('start'));
-  byId('stopButton').addEventListener('click', () => setRecording('stop'));
-  byId('refreshButton').addEventListener('click', refreshStatus);
-  refreshStatus();
-  setInterval(refreshStatus, 3000);
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);let statusData={},samplesData=[],devicesData=[];
+const notice=msg=>{$('notice').textContent=msg};
+const fmtDate=value=>{if(!value)return'—';const d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleString()};
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('pageTitle').textContent=({live:'Live camera workspace',archives:'Captured dataset',devices:'Device management',analytics:'Dataset analytics'})[name];if(name==='archives')renderArchives();if(name==='devices')renderDevices();if(name==='analytics')loadAnalytics()}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.goto)));
+function renderStatus(){const c=!!statusData.connected,r=!!statusData.recording;$('connectionDot').classList.toggle('on',c);$('connectionText').textContent=c?'Camera sending frames':'Waiting for camera';$('liveCount').textContent=c?'1':'0';$('sampleCount').textContent=statusData.saved_frames??samplesData.length;$('recordStat').textContent=r?'ON':'OFF';$('recordStat').style.color=r?'#22c58b':'#d7e2ed';$('rateStat').textContent=(statusData.sample_rate_limit_fps??2)+' fps';$('recordButton').textContent=r?'Stop recording':'Start recording';$('recordButton').className=r?'danger':'primary';$('videoBox').classList.toggle('has-frame',c);$('emptyState').style.display=c?'none':'block';$('feedMeta').textContent=c?'DEVICE · '+(statusData.last_device_id||'phone'):'NO SIGNAL';$('selectedDevice').textContent=c?(statusData.last_device_id||'Phone camera'):'No camera selected';$('lastSeen').textContent=c?'Last frame received '+fmtDate(statusData.last_frame_received_at):'Your first-person feed will appear here';$('infoDevice').textContent=c?(statusData.last_device_id||'phone'):'—';$('infoConnection').textContent=c?'Connected':'Waiting';$('infoTime').textContent=c?new Date(statusData.last_frame_received_at).toLocaleTimeString():'—';$('infoSamples').textContent=statusData.saved_frames??0;$('timelineStatus').textContent=samplesData.length?samplesData.length+' frames in local dataset':'No frames captured';$('trackFill').style.width=samplesData.length?Math.min(100,Math.max(5,samplesData.length*3))+'%':'0%'}
+function renderCameraList(){const q=$('cameraSearch').value.toLowerCase(),items=devicesData.filter(d=>String(d.device_id).toLowerCase().includes(q));$('cameraList').innerHTML=items.length?items.map(d=>'<div class="camera '+(d.state==='connected'?'selected':'')+'"><div class="camicon">▣</div><div><strong>'+esc(d.device_id)+'</strong><small>'+esc(d.state)+'</small></div></div>').join(''):'<div class="muted" style="padding:12px;font-size:11px">No camera sender found.</div>'}
+function rowHtml(s){return '<tr><td><img class="thumb" src="/api/sample/'+encodeURIComponent(s.sample_id)+'" alt="">'+esc(String(s.sample_id).slice(0,8))+'</td><td>'+esc(fmtDate(s.received_at))+'</td><td>'+esc(s.device_id)+'</td><td>'+s.width+' × '+s.height+'</td><td><span class="tag pending">'+esc(s.review_status||'unreviewed')+'</span></td></tr>'}
+function renderRecent(){const rows=samplesData.slice(0,5);$('recentRows').innerHTML=rows.length?rows.map(rowHtml).join(''):'<tr><td class="empty-row" colspan="5">No frames collected yet. Connect a camera and start recording.</td></tr>'}
+function renderArchives(){const q=$('globalSearch').value.toLowerCase(),rows=samplesData.filter(s=>(String(s.device_id)+' '+String(s.sample_id)+' '+String(s.received_at)).toLowerCase().includes(q));$('archiveTotal').textContent=samplesData.length+' frames';$('archiveRows').innerHTML=rows.length?rows.map(rowHtml).join(''):'<tr><td class="empty-row" colspan="5">No matching frames found.</td></tr>'}
+function renderDevices(){$('deviceCards').innerHTML=devicesData.length?devicesData.map(d=>'<div class="device-card"><div><b>▣ &nbsp;'+esc(d.device_id)+'</b><small>'+esc(d.type)+' · '+esc(d.state)+'</small></div><span class="tag">'+(d.state==='connected'?'ACTIVE':'PREVIOUSLY SEEN')+'</span></div>').join(''):'<div class="muted">No sender has connected yet.</div>';$('endpointText').textContent='POST http://'+location.hostname+':8000/api/frame'}
+async function loadAnalytics(){try{const a=await fetch('/api/analytics').then(r=>r.json());$('analyticsTotal').textContent=a.total_samples;$('analyticsReviewed').textContent=a.reviewed;$('analyticsPending').textContent=a.unreviewed;const max=Math.max(1,...a.by_day.map(x=>x.count));$('dayBars').innerHTML=a.by_day.length?a.by_day.slice(-10).map(x=>'<div class="bar-row"><span>'+esc(x.date)+'</span><div class="bar"><i style="width:'+(x.count/max*100)+'%"></i></div><b>'+x.count+'</b></div>').join(''):'No capture history yet.'}catch(e){notice('Could not load analytics: '+e.message)}}
+async function refresh(){try{const rs=await Promise.all([fetch('/api/status',{cache:'no-store'}),fetch('/api/samples?limit=200',{cache:'no-store'}),fetch('/api/devices',{cache:'no-store'})]);if(rs.some(r=>!r.ok))throw Error('Dashboard API unavailable');statusData=await rs[0].json();samplesData=(await rs[1].json()).items||[];devicesData=(await rs[2].json()).items||[];renderStatus();renderCameraList();renderRecent();if($('view-archives').classList.contains('active'))renderArchives();if($('view-devices').classList.contains('active'))renderDevices()}catch(e){$('connectionText').textContent='Receiver unavailable';$('connectionDot').classList.remove('on');notice(e.message)}}
+async function toggleRecording(){const action=statusData.recording?'stop':'start';try{const r=await fetch('/api/capture/'+action,{method:'POST'}),d=await r.json();if(!r.ok)throw Error(d.detail||'Request failed');notice(d.message);await refresh()}catch(e){notice('Recording control failed: '+e.message)}}
+$('recordButton').addEventListener('click',toggleRecording);$('shortcutRecord').addEventListener('click',toggleRecording);$('cameraSearch').addEventListener('input',renderCameraList);$('globalSearch').addEventListener('input',()=>{if($('view-archives').classList.contains('active'))renderArchives()});
+function openModal(){$('modalBackdrop').classList.add('open')}function closeModal(){$('modalBackdrop').classList.remove('open')}
+['addCamera','deviceAdd','connectHelp','shortcutConnect','helpBtn'].forEach(id=>$(id).addEventListener('click',openModal));$('closeModal').addEventListener('click',closeModal);$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
+$('copyEndpoint').addEventListener('click',async()=>{const ep='http://'+location.hostname+':8000/api/frame';try{await navigator.clipboard.writeText(ep);notice('Frame endpoint copied.')}catch(e){notice('Clipboard unavailable; copy the endpoint manually.')}});refresh();setInterval(refresh,2500);
+</script></body></html>
