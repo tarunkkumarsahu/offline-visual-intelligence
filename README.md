@@ -2,7 +2,7 @@
 
 An offline-first, data-driven multimodal AI platform for first-person vision, voice, local memory, and future wearable and robotics integration.
 
-> **Current stage:** Phase 1 laptop receiver implemented. The phone camera sender is the next device-specific task. Smart glasses remain a future hardware target.
+> **Current stage:** Phase 1 local receiver and redesigned dashboard implemented. The phone camera sender is the next device-specific task. Smart glasses remain a future hardware target.
 
 ## Vision
 
@@ -18,7 +18,9 @@ The long-term goal is a reusable intelligence platform that can run across:
 
 The first laptop-side capture service:
 - Receives individual JPEG frames over a local HTTP endpoint.
-- Displays the latest received frame in a browser dashboard using an MJPEG preview.
+- Displays the latest received frame in a redesigned dark operations dashboard using an MJPEG preview.
+- Provides Live View, Archives, Devices, and Analytics dashboard sections backed by local APIs.
+- Shows real connection state, capture totals, sample metadata, and recent dataset frames.
 - Saves selected frames only after recording is explicitly started.
 - Limits persisted sampling to a configurable rate (2 frames/second by default).
 - Stores image files and a JSONL metadata manifest locally.
@@ -89,7 +91,7 @@ Collecting data does not automatically train or improve an AI model. Samples nee
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Laptop receiver, live preview, opt-in local sample storage | **Receiver implemented; phone sender next** |
+| 1 | Laptop receiver, premium dashboard, live preview, opt-in local sample storage | **Implemented; phone sender next** |
 | 2 | Offline object detection, OCR, timestamped predictions | Planned |
 | 3 | Dataset review, correction, labels, export and versioning | Planned |
 | 4 | Local speech recognition, speech output and reasoning | Planned |
