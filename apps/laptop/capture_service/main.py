@@ -111,9 +111,9 @@ async def status() -> dict[str, object]:
     with _state_lock:
         return {
             "recording": _recording, "last_frame_received_at": _last_frame_received_at,
-            "last_device_id": _last_device_id, "saved_frames": _saved_frames,
+            "last_device_id": _last_device_id, "saved_frames": max(_saved_frames, len(read_manifest())),
             "sample_rate_limit_fps": MAX_SAMPLE_FPS, "max_upload_bytes": MAX_UPLOAD_BYTES,
-            "connected": _last_frame_received_at is not None,
+            "connected": bool(_last_frame_received_at and (utc_now() - datetime.fromisoformat(_last_frame_received_at)).total_seconds() <= 6),
         }
 
 
