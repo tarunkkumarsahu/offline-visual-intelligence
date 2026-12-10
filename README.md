@@ -134,4 +134,4 @@ Existing projects may be studied for compatible components and design ideas. Che
 
 ## License
 
-The repository is intended to use Apache License 2.0. Add the LICENSE file before treating the repository's code as formally licensed under that license.
+Licensed under the Apache License 2.0. See the LICENSE file.
