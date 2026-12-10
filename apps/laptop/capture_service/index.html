@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline Visual Intelligence · Capture</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #0b1020; color: #edf2ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px 48px; }
+    main { max-width: 980px; margin: 0 auto; }
+    header { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px; }
+    h1 { font-size: clamp(1.4rem, 3vw, 2rem); margin: 0 0 6px; }
+    p { color: #aebbd6; margin: 0; line-height: 1.5; }
+    .panel { background: #131b30; border: 1px solid #263451; border-radius: 16px; padding: 16px; margin: 14px 0; }
+    .preview { background: #050811; border-radius: 12px; min-height: 220px; display: grid; place-items: center; overflow: hidden; }
+    .preview img { width: 100%; display: block; object-fit: contain; max-height: 68vh; }
+    .empty { padding: 36px 18px; text-align: center; color: #8796b3; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 650; cursor: pointer; color: #07101f; background: #9cc7ff; }
+    button.stop { background: #ffb4a9; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .status { display: flex; gap: 18px; flex-wrap: wrap; color: #b9c6de; font-size: .92rem; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #76849d; margin-right: 7px; }
+    .dot.live { background: #5ee0a0; box-shadow: 0 0 10px #5ee0a0; }
+    code { color: #c9ddff; background: #202b42; padding: 2px 5px; border-radius: 5px; }
+    #notice { min-height: 1.4em; margin-top: 10px; color: #a7c9ff; }
+    .warning { border-left: 3px solid #e8bc70; padding-left: 12px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Offline Visual Intelligence</h1>
+      <p>Local camera receiver · laptop dashboard</p>
+    </div>
+    <div class="status"><span><i id="liveDot" class="dot"></i><span id="liveText">Waiting for a frame</span></span><span id="recordStatus">Recording off</span></div>
+  </header>
+
+  <section class="panel">
+    <div class="preview" id="preview">
+      <div class="empty">No camera frames received yet.<br>Connect a sender to <code>POST /api/frame</code>.</div>
+    </div>
+    <div class="actions">
+      <button id="startButton" type="button">Start local data recording</button>
+      <button id="stopButton" class="stop" type="button" disabled>Stop recording</button>
+      <button id="refreshButton" type="button">Refresh status</button>
+    </div>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <div class="status">
+      <span>Saved samples: <strong id="savedCount">0</strong></span>
+      <span>Sampling limit: <strong id="sampleRate">2</strong> fps</span>
+      <span>Last frame: <strong id="lastFrame">—</strong></span>
+    </div>
+    <p class="warning">Recording is opt-in. Frames are saved only after you press Start, at a maximum sample rate configured by the laptop service. Files stay in the local data directory.</p>
+  </section>
+
+  <section class="panel">
+    <strong>Receiver endpoint</strong>
+    <p style="margin-top:8px">Send raw JPEG bytes to <code>POST /api/frame</code> with <code>Content-Type: image/jpeg</code>. Optional header: <code>X-Device-ID</code>.</p>
+    <p style="margin-top:8px">This first milestone provides the laptop receiver and preview. A device-specific phone camera sender will be added after the phone platform is confirmed.</p>
+  </section>
+</main>
+<script>
+  const byId = (id) => document.getElementById(id);
+  const notice = (message) => { byId('notice').textContent = message; };
+
+  async function refreshStatus() {
+    try {
+      const response = await fetch('/api/status', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Status request failed');
+      const data = await response.json();
+      byId('recordStatus').textContent = data.recording ? 'Recording ON' : 'Recording off';
+      byId('startButton').disabled = data.recording;
+      byId('stopButton').disabled = !data.recording;
+      byId('savedCount').textContent = data.saved_frames;
+      byId('sampleRate').textContent = data.sample_rate_limit_fps;
+      byId('lastFrame').textContent = data.last_frame_received_at || '—';
+      byId('liveDot').classList.toggle('live', Boolean(data.last_frame_received_at));
+      byId('liveText').textContent = data.last_frame_received_at ? 'Frame received' : 'Waiting for a frame';
+      if (data.last_frame_received_at && !byId('preview').querySelector('img')) {
+        const image = document.createElement('img');
+        image.alt = 'Latest incoming camera frame';
+        image.src = '/api/live.mjpg';
+        byId('preview').replaceChildren(image);
+      }
+    } catch (error) { notice(error.message); }
+  }
+
+  async function setRecording(action) {
+    try {
+      const response = await fetch('/api/capture/' + action, { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || 'Request failed');
+      notice(data.message);
+      await refreshStatus();
+    } catch (error) { notice(error.message); }
+  }
+
+  byId('startButton').addEventListener('click', () => setRecording('start'));
+  byId('stopButton').addEventListener('click', () => setRecording('stop'));
+  byId('refreshButton').addEventListener('click', refreshStatus);
+  refreshStatus();
+  setInterval(refreshStatus, 3000);
+</script>
+</body>
+</html>
